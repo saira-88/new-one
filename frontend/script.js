@@ -4,14 +4,31 @@ const navMenu = document.getElementById('navMenu');
 const navLinks = document.querySelectorAll('.nav-link');
 const contactForm = document.getElementById('contactForm');
 
+// Check screen size and set initial state
+function checkScreenSize() {
+    if (window.innerWidth <= 1024) {
+        navMenu.classList.add('mobile-hidden');
+        navToggle.style.display = 'flex';
+    } else {
+        navMenu.classList.remove('mobile-hidden');
+        navToggle.style.display = 'none';
+    }
+}
+
+// Initial check on page load
+checkScreenSize();
+
+// Update on window resize
+window.addEventListener('resize', checkScreenSize);
+
 // Mobile Navigation Toggle
 navToggle.addEventListener('click', () => {
-    navMenu.classList.toggle('active');
+    navMenu.classList.toggle('mobile-hidden');
     
     // Animate hamburger menu
     const spans = navToggle.querySelectorAll('span');
     spans.forEach((span, index) => {
-        if (navMenu.classList.contains('active')) {
+        if (navMenu.classList.contains('mobile-hidden')) {
             if (index === 0) span.style.transform = 'rotate(45deg) translate(5px, 5px)';
             if (index === 1) span.style.opacity = '0';
             if (index === 2) span.style.transform = 'rotate(-45deg) translate(7px, -6px)';
@@ -25,7 +42,7 @@ navToggle.addEventListener('click', () => {
 // Close mobile menu when clicking on a link
 navLinks.forEach(link => {
     link.addEventListener('click', () => {
-        navMenu.classList.remove('active');
+        navMenu.classList.add('mobile-hidden');
         const spans = navToggle.querySelectorAll('span');
         spans.forEach(span => {
             span.style.transform = '';
@@ -38,7 +55,9 @@ navLinks.forEach(link => {
 navLinks.forEach(link => {
     link.addEventListener('click', (e) => {
         const href = link.getAttribute('href');
-        if (href && href.startsWith('#')) {
+        
+        // Only handle smooth scrolling for internal anchor links
+        if (href && href.startsWith('#') && !href.startsWith('#http')) {
             e.preventDefault();
             const targetId = href.substring(1);
             const targetSection = document.getElementById(targetId);
@@ -51,6 +70,7 @@ navLinks.forEach(link => {
                 });
             }
         }
+        // Let external page links work normally (research.html, programs.html, etc.)
     });
 });
 
